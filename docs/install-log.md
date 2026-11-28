@@ -18,3 +18,4 @@ No USB stick, so the installer ran from a temporary partition on the same disk:
 - Full upgrade; installed tmux git stow ansible-core.
 - Added Mozilla and VS Code apt repos (keys in /etc/apt/keyrings; Mozilla pinned at 1000 so Firefox is not Ubuntu's snap stub).
 - Package list: manifests/packages-workstation.txt. Baseline unit/timer/package lists: manifests/baseline-*.
+- Added /etc/apparmor.d/usr.lib.firefox.firefox (unconfined profile granting `userns`) so Mozilla's .deb Fireox can sandbox under Ubuntu's apparmor_restrict_unprivileged_userns=1. Copy in files/apparmor/.
