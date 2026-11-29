@@ -19,3 +19,12 @@ No USB stick, so the installer ran from a temporary partition on the same disk:
 - Added Mozilla and VS Code apt repos (keys in /etc/apt/keyrings; Mozilla pinned at 1000 so Firefox is not Ubuntu's snap stub).
 - Package list: manifests/packages-workstation.txt. Baseline unit/timer/package lists: manifests/baseline-*.
 - Added /etc/apparmor.d/usr.lib.firefox.firefox (unconfined profile granting `userns`) so Mozilla's .deb Fireox can sandbox under Ubuntu's apparmor_restrict_unprivileged_userns=1. Copy in files/apparmor/.
+
+## 2026-11-28: NetworkManager result
+- First attempt left the old netplan wpa_supplicant unit holding wlp3s0, so NM saw it as unavailable. Fix: stop neplan-wpa-wlp30, disable all three sockets, flush the address, restart NM.
+- Wi-Fi profiles (home/work Starlink, phone hotspot) created with `nmcli --ask device wifi connect`. Metered is et per profile (`nmcli connection modify <name> connection.metered yes|no`); there is no global default.
+- Firefox AppArmor profile verified: about:support shows Content Process Sandbox and User Namespaces true.
+
+## tmux
+- dotfiles/tmux/.tmux.conf and dotfiles/.bash_profile, deployed with `stow -t ~ bash tmux` from dotfiles/.
+- Auto-attach lives in .bash_profile: login shells, tty1 only, skipped when $TMUX is set. No exec, so detach drops to a plain shell. Sway is launched from tty2, outside tmux.
