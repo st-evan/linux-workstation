@@ -28,3 +28,14 @@ No USB stick, so the installer ran from a temporary partition on the same disk:
 ## tmux
 - dotfiles/tmux/.tmux.conf and dotfiles/.bash_profile, deployed with `stow -t ~ bash tmux` from dotfiles/.
 - Auto-attach lives in .bash_profile: login shells, tty1 only, skipped when $TMUX is set. No exec, so detach drops to a plain shell. Sway is launched from tty2, outside tmux.
+
+## 2026-11-29/30: cleanup, Ansible baseline, tmux/Sway workflow
+- Purged kdump-tools and open-vm-tools; crashkernel= is gone from /proc/cmdline (it had reserved 512 MB).
+- snapd and lxd-installer purged. The simulation proposed removing ubuntu-server/ubuntu-server-minimal. /etc/apt/preferences.d/nosnap.pref blocks snapd reinstalls. Never run `apt autoremove` without checking `apt-get -s autoremove` first.
+- Disabled ModemManager, multipathd, open-iscsi, apport and the md* timers; cloud-init disabled via /etc/cloud/cloud-init.disabled. ufw enabled (deny incoming, allow outgoing). Only loopback port 53 listens.
+- Boot: ~23 s total (6 s firmware, 6 s loader, 2 s kernel, 2 s initrd, 6 s userspace).
+- Ansible: ansible/site.yml (system play) must run as root via `sudo ansible-playbook site.yml`, because `-K` with sudo-rs times out waiting for the become prompt. ansible/dotfiles.yml (Stow) runs as the normal user. Running the system play as root would stow into root's home. Check-mode run is clean; the live run is deferred to a VM test.
+- tmux: session `main` on tty1 (auto-attach in .bash_profile), session `graphical` for foot (foot.ini: shell=tmux new-session -A -s graphical). tty2 does `exec sway`; tty3+ stay plain.
+- ~/.bashrc moved into the repo (dotfiles/bash). It holds sync_tmux_env (re-imports WAYLAND_DISPLAY, SWAYSOCK, XDG_CURRENT_DESKTOP and XDG_SESSION_TYPE from tmux before each prompt), the welcome banner, and the `help-me` alias for docs/help.md.
+- Sway config is stowed from dotfiles/sway. Foot is not autostarted; Super+Enter opens it.
+- Power survey: mem_sleep = [deep] (S3); tlp.service enabled; BAT0 exposes charge_control_{start,end}_threshold, so ThinkPad charge thresholds are available.

@@ -1,0 +1,12 @@
+---
+- name: Personal dotfiles (run as user, no sudo)
+  hosts: localhost
+  tasks:
+    - name: Stow packages
+      ansible.builtin.command: >
+        stow {{ '-n' if ansible_check_mode else '' }} -v
+        -d {{ playbook_dir }}/../dotfiles -t {{ ansible_facts['env']['HOME'] }}
+        bash tmux sway foot
+      register: stow
+      check_mode: false
+      changed_when: "'LINK:' in stow.stderr"

@@ -1,0 +1,64 @@
+---
+- name: Keyring directory
+  ansible.builtin.file: {path: /etc/apt/keyrings, state: directory, mode: "0755"}
+
+- name: Third-party apt keys, sources and pins
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - {src: packages.mozilla.org.asc, dest: /etc/apt/keyrings/packages.mozilla.org.asc}
+    - {src: packages.microsoft.gpg, dest: /etc/apt/keyrings/packages.microsoft.gpg}
+    - {src: mozilla.sources, dest: /etc/apt/sources.list.d/mozilla.sources}
+    - {src: vscode.sources, dest: /etc/apt/sources.list.d/vscode.sources}
+    - {src: mozilla.pref, dest: /etc/apt/preferences.d/mozilla}
+    - {src: nosnap.pref, dest: /etc/apt/preferences.d/nosnap.pref}
+  register: apt_files
+
+- name: Refresh apt cache when repo files changed
+  ansible.builtin.apt: {update_cache: true}
+  when: apt_files.changed
+
+- name: Workstation packages (manifests/packages-workstation.txt)
+  ansible.builtin.apt:
+    name: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../manifests/packages-workstation.txt') | regex_replace('(?m)^#.*$', '')).split() }}"
+    install_recommends: false
+
+- name: Firefox AppArmor userns profile
+  ansible.builtin.copy:
+    src: usr.lib.firefox.firefox
+    dest: /etc/apparmor.d/usr.lib.firefox.firefox
+    mode: "0644"
+  register: aa_profile
+
+- name: Load Firefox profile
+  ansible.builtin.command: apparmor_parser -r /etc/apparmor.d/usr.lib.firefox.firefox
+  when: aa_profile.changed
+
+- name: Disable cloud-init
+  ansible.builtin.copy: {content: "", dest: /etc/cloud/cloud-init.disabled, force: false, mode: "0644"}
+
+- name: Apport off
+  ansible.builtin.lineinfile: {path: /etc/default/apport, regexp: '^enabled=', line: enabled=0}
+
+- name: Disable unwanted units
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: false
+    state: stopped
+  loop:
+    - ModemManager.service
+    - multipathd.service
+    - open-iscsi.service
+    - iscsid.socket
+    - apport.service
+    - apport-forward.socket
+    - apport-autoreport.path
+    - apport-autoreport.timer
+    - networkd-dispatcher.service
+    - mdcheck_start.timer
+    - mdcheck_continue.timer
+    - mdmonitor-oneshot.timer
+  register: svc
+  failed_when: svc.failed and 'Could not find' not in (svc.msg | default(''))
