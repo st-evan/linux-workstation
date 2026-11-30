@@ -1,0 +1,17 @@
+---
+- name: Battery threshold support present
+  ansible.builtin.stat:
+    path: /sys/class/power_supply/BAT0/charge_control_end_threshold
+  register: bat_thresh
+
+- name: TLP battery thresholds
+  ansible.builtin.copy:
+    src: 50-battery.conf
+    dest: /etc/tlp.d/50-battery.conf
+    mode: "0644"
+  when: bat_thresh.stat.exists
+  register: tlp_conf
+
+- name: Apply TLP settings now
+  ansible.builtin.command: tlp start
+  when: tlp_conf.changed

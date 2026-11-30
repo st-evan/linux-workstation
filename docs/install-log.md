@@ -39,3 +39,8 @@ No USB stick, so the installer ran from a temporary partition on the same disk:
 - ~/.bashrc moved into the repo (dotfiles/bash). It holds sync_tmux_env (re-imports WAYLAND_DISPLAY, SWAYSOCK, XDG_CURRENT_DESKTOP and XDG_SESSION_TYPE from tmux before each prompt), the welcome banner, and the `help-me` alias for docs/help.md.
 - Sway config is stowed from dotfiles/sway. Foot is not autostarted; Super+Enter opens it.
 - Power survey: mem_sleep = [deep] (S3); tlp.service enabled; BAT0 exposes charge_control_{start,end}_threshold, so ThinkPad charge thresholds are available.
+
+## 2026-11-30: power management
+- Verified: mem_sleep = [deep] (S3), tlp.service enabled, power-profiles-daemon inactive (no conflict). Lid defaults already suspend on close and ignore when docked, so there is no logind override.
+- Battery BAT0 (LGC 00NY486): 37020/47520 mWh full vs design = 77.9% health. cycle_count not reported.
+- Charge thresholds via TLP (natacpi): start 80, stop 90, in ansible/roles/laptop/files/50-battery.conf (deployed to /etc/tlp.d/50-battery.conf only if BAT0 exposes charge_control_end_threshold). Chosen because the laptop is mostly on AC.

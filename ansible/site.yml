@@ -8,3 +8,4 @@
         fail_msg: "Run with: sudo ansible-playbook site.yml"
   roles:
     - baseline
+    - laptop
