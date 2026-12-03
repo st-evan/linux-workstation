@@ -1,0 +1,33 @@
+#!/bin/sh
+
+# Define the directory where screenshots will be stored.
+dir="$HOME/Pictures/Screenshots"
+
+# Create the directory and any missing parent directories.
+# The -p flag prevents an error if the directory already exists.
+mkdir -p "$dir"
+
+# Generate a timestamped filename to distinguish screenshots.
+# Example: 2026-12-01_11-30-45.png
+f="$dir/$(date +%F_%H-%M-%S).png"
+
+# Determine the screenshot mode from the first argument.
+case "$1" in
+
+  # Let the user select a rectangular region using slurp.
+  # Exit normally if the selection is cancelled.
+  # Pass the selected geometry to grim for capture.
+  # Or exit with an error (status 1) if screen capture fails
+  region) geom=$(slurp) || exit 0; grim -g "$geom" "$f" || exit 1 ;;
+
+  # Capture the entire desktop if no recognized mode is supplied or exit
+  *)      grim "$f" || exit 1;;
+esac
+
+# Copy the saved screenshot to the Wayland clipboard.
+# This allows the image to be pasted directly into other applications.
+wl-copy --type image/png < "$f"
+
+# Display a desktop notification if notify-send is installed.
+# Include the saved file's path in the notification.
+command -v notify-send >/dev/null && notify-send "Screenshot saved" "$f"

@@ -44,3 +44,18 @@ No USB stick, so the installer ran from a temporary partition on the same disk:
 - Verified: mem_sleep = [deep] (S3), tlp.service enabled, power-profiles-daemon inactive (no conflict). Lid defaults already suspend on close and ignore when docked, so there is no logind override.
 - Battery BAT0 (LGC 00NY486): 37020/47520 mWh full vs design = 77.9% health. cycle_count not reported.
 - Charge thresholds via TLP (natacpi): start 80, stop 90, in ansible/roles/laptop/files/50-battery.conf (deployed to /etc/tlp.d/50-battery.conf only if BAT0 exposes charge_control_end_threshold). Chosen because the laptop is mostly on AC.
+
+## 2026-12-02: power audit
+- TLP defaults verified, no overrides needed: intel_pstate/powersave with EPP balance_power; runtime PM auto on all PCI devices and sda; SATA link policy med_power_with_dipm; HDA audio power_save=1; PCIe ASPM left on BIOS preference (deliberately not forced). No platform profile on this hardware (normal for a 2017 ThinkPad).
+- SSD: 0 reallocated sectors, 36 C, 7856 power-on hours, wear indicators ~80 (normalized, counts down from 100).
+- powertop deliberately not installed (conflict risk with TLP, read-only value not worth it).
+
+## 2026-12-03: Sway session, fonts, packages, bootstrap
+- Power: TLP defaults verified, no overrides: intel_pstate/powersave EPP balance_power; runtime PM auto on PCI devices and sda; SATA link med_power_with_dipm; HDA power_save=1; ASPM left on BIOS preference. No platform profile (normal for a 2017 ThinkPad). SSD: 0 reallocated sectors, ~80% life left (normalized). powertop deliberately not installed (TLP conflict risk). Wi-Fi powersave left at NM default; auto-connect kept.
+- Sway: waybar via swaybar_command, mako (bottom-right), swayidle (lock 5 min, screen off 10, suspend 20, lock before sleep), swaylock on $mod+Escape, screenshots via scripts/shot, volume/mic/brightness keys in the Sway config. No gaps; 2 px borders; "Aero Horizon" palette.
+- Fonts: Selawik (MIT, licence kept) in dotfiles/fonts; Stow folded ~/.local/share/fonts into the repo. UI font Selawik; icons from fonts-font-awesome, which is really FA 4.7 (family "FontAwesome"), so FA5 codepoints such as f538 do not render, it falls back to FA4 equivalents.
+- Wallpaper: single 1920x1080 PNG (2 MB) in dotfiles/wallpaper, tracked as the default.
+- Packages: removed mesa-va-drivers (AMD/Nouveau only; Intel uses intel-media-va-driver, vainfo shows iHD); p7zip-full replaced by 7zip; added libnotify-bin, fonts-font-awesome, l3afpad. Remaining manual packages are the installer base set and are not in the manifest.
+- Purged: snapd, lxd-installer, kdump-tools, open-vm-tools, apport, open-iscsi, multipath-tools, mdadm, landscape-common, lxd-agent-loader. All are in the baseline purge task (apport lineinfile removed). Kept update-notifier-common, needrestart, unattended-upgrades. Never run apt autoremove without checking `apt-get -s autoremove`.
+- bootstrap.sh installs ansible-core/stow/tmux, moves aside .bashrc/.bash_profile, runs site.yml (root) and dotfiles.yml (user), then reboots after a 10 s countdown.
+- battery-watch: user service (/etc/systemd/user, enabled globally); warns at 20%, critical at 15%, suspends at 10%; alerts via mako and tmux display-message.

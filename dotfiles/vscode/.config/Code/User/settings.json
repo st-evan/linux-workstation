@@ -1,0 +1,7 @@
+{
+    "workbench.secondarySideBar.defaultVisibility": "hidden",
+    "telemetry.telemetryLevel": "off",
+    "update.mode": "manual",
+    "extensions.autoUpdate": "on",
+    "extensions.autoCheckUpdates": true
+}

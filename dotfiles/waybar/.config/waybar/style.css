@@ -1,0 +1,170 @@
+/* Aero Horizon — Frutiger Aero inspired Waybar theme */
+
+/* Global typography and reset */
+* {
+    font-family: "Selawik", "FontAwesome", "Noto Sans";
+    font-size: 13px;
+    font-weight: 400;
+    min-height: 0;
+    border: none;
+}
+
+/* Main sapphire glass bar */
+window#waybar {
+    background: linear-gradient(to bottom,
+        rgba(145, 217, 255, 0.68) 0%,
+        rgba(38, 126, 180, 0.78) 46%,
+        rgba(10, 64, 115, 0.86) 50%,
+        rgba(15, 104, 155, 0.76) 100%);
+    color: #f0faff;
+    border: 1px solid rgba(190, 239, 255, 0.75);
+    border-radius: 12px;
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.65),
+        inset 0 -1px 2px rgba(65, 210, 255, 0.65);
+}
+
+/* Workspace buttons */
+#workspaces {
+    margin: 3px 4px;
+}
+
+#workspaces button {
+    padding: 0 12px;
+    margin: 0 2px;
+    color: #e6f7ff;
+    background: linear-gradient(to bottom,
+        rgba(255, 255, 255, 0.18),
+        rgba(0, 30, 70, 0.25));
+    border: 1px solid rgba(180, 230, 255, 0.35);
+    border-radius: 9px;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+/* Active workspace illumination */
+#workspaces button.focused {
+    color: #ffffff;
+    background: linear-gradient(to bottom,
+        #9be8ff 0%,
+        #2799ec 42%,
+        #0078cf 50%,
+        #19cfe8 100%);
+    border: 1px solid #c8f5ff;
+    box-shadow:
+        inset 0 1px 3px rgba(255, 255, 255, 0.80),
+        inset 0 -2px 4px rgba(104, 255, 255, 0.65),
+        0 0 5px rgba(40, 220, 255, 0.55);
+}
+
+#workspaces button:hover {
+    background: linear-gradient(to bottom,
+        rgba(180, 235, 255, 0.55),
+        rgba(40, 150, 210, 0.55));
+    border-color: #b7efff;
+}
+
+#workspaces button.urgent {
+    background: linear-gradient(to bottom,
+        #ffc985,
+        #c95b28);
+    border-color: #ffe0b0;
+}
+
+/* Central clock */
+#clock {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 12px;
+    color: #ffffff;
+}
+
+/* Shared glass styling for status modules */
+#network,
+#pulseaudio,
+#backlight,
+#memory,
+#battery,
+#mode {
+    margin: 4px 0;
+    padding: 0 10px;
+    background: linear-gradient(to bottom,
+        rgba(220, 245, 255, 0.25),
+        rgba(60, 145, 195, 0.14) 48%,
+        rgba(0, 35, 75, 0.22) 52%,
+        rgba(85, 185, 230, 0.12));
+    border: 1px solid rgba(185, 235, 255, 0.38);
+    border-radius: 10px;
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.24);
+}
+
+/* Brighter glass on hover */
+#network:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#memory:hover,
+#battery:hover {
+    background: linear-gradient(to bottom,
+        rgba(220, 245, 255, 0.40),
+        rgba(80, 170, 215, 0.26) 48%,
+        rgba(0, 50, 95, 0.30) 52%,
+        rgba(110, 205, 240, 0.22));
+    border-color: rgba(205, 245, 255, 0.65);
+}
+
+/* Right edge spacing */
+#battery {
+    margin-right: 4px;
+}
+
+/* Inactive network and audio states */
+#network.disconnected,
+#pulseaudio.muted {
+    color: #a5c1d3;
+}
+
+/* External power and charging */
+#battery.charging,
+#battery.plugged {
+    color: #b0ffcf;
+}
+
+#battery.charging {
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.24),
+        0 0 6px rgba(120, 255, 170, 0.45);
+}
+
+/* Battery warning states */
+#battery.warning {
+    color: #ffe09a;
+    border-color: rgba(255, 211, 120, 0.70);
+}
+
+#battery.critical {
+    color: #ff9b9b;
+    border-color: rgba(255, 120, 120, 0.80);
+    background: rgba(130, 20, 35, 0.55);
+}
+
+/* Memory warning states */
+#memory.warning {
+    color: #ffe09a;
+}
+
+#memory.critical {
+    color: #ff9b9b;
+}
+
+/* Dark sapphire tooltips */
+tooltip {
+    background: rgba(8, 45, 80, 0.96);
+    border: 1px solid rgba(160, 225, 255, 0.75);
+    border-radius: 8px;
+}
+
+tooltip label {
+    color: #eaf8ff;
+    padding: 4px;
+}

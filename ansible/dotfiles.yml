@@ -6,7 +6,7 @@
       ansible.builtin.command: >
         stow {{ '-n' if ansible_check_mode else '' }} -v
         -d {{ playbook_dir }}/../dotfiles -t {{ ansible_facts['env']['HOME'] }}
-        bash tmux sway foot
+        bash tmux sway foot waybar scripts wallpaper fonts mako vscode
       register: stow
       check_mode: false
       changed_when: "'LINK:' in stow.stderr"

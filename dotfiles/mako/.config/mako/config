@@ -1,0 +1,47 @@
+# Aero Horizon notification theme
+
+# Typography and visual hierarchy
+font=Selawik 14
+format=<span foreground="#9cddff" size="small">%a</span>\n<b>%s</b>\n%b
+markup=1
+text-color=#f0faff
+
+# Sapphire glass appearance
+background-color=#10466ef5
+border-color=#a0e6ff
+border-size=2
+border-radius=16
+progress-color=over #36c8ed55
+
+# Dimensions and spacing
+width=440
+height=220
+margin=10,24
+padding=20
+
+# Application icons
+icons=1
+max-icon-size=48
+icon-border-radius=8
+
+# Position and visibility
+anchor=center-right
+layer=overlay
+max-visible=3
+
+# Notification behaviour
+default-timeout=12000
+ignore-timeout=1
+history=1
+
+# Low-priority notifications
+[urgency=low]
+border-color=#6496b5
+default-timeout=6000
+
+# Critical notifications
+[urgency=critical]
+background-color=#542b3df5
+border-color=#ff9b9b
+border-size=3
+default-timeout=0

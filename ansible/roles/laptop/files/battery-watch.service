@@ -1,0 +1,9 @@
+[Unit]
+Description=Low-battery alerts
+
+[Service]
+ExecStart=%h/.local/bin/battery-watch
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

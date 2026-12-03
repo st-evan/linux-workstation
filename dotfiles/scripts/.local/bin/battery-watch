@@ -1,0 +1,114 @@
+#!/bin/sh
+
+# Battery monitoring, desktop and tmux alerts, automatic suspension.
+
+# Configuration (overridable through environment variables).
+bat=${BATTERY:-/sys/class/power_supply/BAT0}
+warn=${WARN:-25}
+crit=${CRIT:-15}
+cut=${CUT:-10}
+every=${INTERVAL:-60}
+last=ok
+
+# Validate numeric configuration.
+for value in "$warn" "$crit" "$cut" "$every"; do
+    case "$value" in
+        ''|*[!0-9]*)
+            printf 'Battery monitor: invalid configuration.\n' >&2
+            exit 1
+            ;;
+    esac
+done
+
+if ! [ "$cut" -ge 0 ] ||
+   ! [ "$cut" -lt "$crit" ] ||
+   ! [ "$crit" -lt "$warn" ] ||
+   ! [ "$warn" -le 100 ] ||
+   ! [ "$every" -gt 0 ]; then
+    printf 'Battery monitor: invalid thresholds or interval.\n' >&2
+    exit 1
+fi
+
+# Verify that the battery interface is available.
+if [ ! -r "$bat/capacity" ] || [ ! -r "$bat/status" ]; then
+    printf 'Battery monitor: battery unavailable at %s\n' "$bat" >&2
+    exit 1
+fi
+
+# Report termination.
+trap 'printf "\nBattery monitor stopped.\n"; exit 0' INT TERM
+
+# Send desktop and tmux notifications.
+alert() {
+    timeout 5 notify-send -u "$1" "Battery" "$2" 2>/dev/null || :
+
+    tmux list-clients -F '#{client_name}' 2>/dev/null |
+        while IFS= read -r c; do
+            tmux display-message -c "$c" -d 10000 \
+                "BATTERY: $2" 2>/dev/null || :
+        done
+}
+
+# Read and validate battery information.
+read_battery() {
+    cap=$(cat "$bat/capacity") || return 1
+    st=$(cat "$bat/status") || return 1
+
+    case "$cap" in
+        ''|*[!0-9]*) return 1 ;;
+    esac
+
+    [ "$cap" -ge 0 ] && [ "$cap" -le 100 ]
+}
+
+printf 'Battery monitor started (warn=%s%%, critical=%s%%, cut=%s%%, interval=%ss).\n' \
+    "$warn" "$crit" "$cut" "$every"
+
+# Monitor continuously.
+while :; do
+
+    # Retry if battery information becomes unavailable.
+    if ! read_battery; then
+        printf 'Battery monitor: failed to read battery.\n' >&2
+        sleep "$every"
+        continue
+    fi
+
+    if [ "$st" = Discharging ]; then
+
+        # Emergency suspension with a short grace period.
+        if [ "$cap" -le "$cut" ]; then
+            alert critical "$cap% - suspending in 5 seconds"
+            sleep 5
+
+            # Cancel suspension if external power is connected.
+            if read_battery &&
+               [ "$st" = Discharging ] &&
+               [ "$cap" -le "$cut" ]; then
+
+                if ! systemctl suspend; then
+                    printf 'Battery monitor: suspension failed.\n' >&2
+                    alert critical "Suspension failed - plug in now"
+                fi
+            else
+                printf 'Battery monitor: suspension cancelled.\n'
+            fi
+
+        # Critical battery warning.
+        elif [ "$cap" -le "$crit" ] && [ "$last" != crit ]; then
+            alert critical "$cap% - plug in now"
+            last=crit
+
+        # Low battery warning.
+        elif [ "$cap" -le "$warn" ] && [ "$last" = ok ]; then
+            alert normal "$cap% remaining"
+            last=warn
+        fi
+
+    else
+        # Reset notification state when no longer discharging.
+        last=ok
+    fi
+
+    sleep "$every"
+done

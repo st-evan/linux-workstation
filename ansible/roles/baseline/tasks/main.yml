@@ -20,6 +20,17 @@
   ansible.builtin.apt: {update_cache: true}
   when: apt_files.changed
 
+- name: Purge unwanted packages
+  ansible.builtin.apt:
+    name: [snapd, lxd-installer, kdump-tools, open-vm-tools, apport, open-iscsi, multipath-tools, mdadm, landscape-common, lxd-agent-loader]
+    state: absent
+    purge: true
+  register: purged
+
+- name: Rebuild GRUB config (drops kdump crashkernel=)
+  ansible.builtin.command: update-grub
+  when: purged.changed
+
 - name: Workstation packages (manifests/packages-workstation.txt)
   ansible.builtin.apt:
     name: "{{ (lookup('ansible.builtin.file', playbook_dir ~ '/../manifests/packages-workstation.txt') | regex_replace('(?m)^#.*$', '')).split() }}"
@@ -39,9 +50,6 @@
 - name: Disable cloud-init
   ansible.builtin.copy: {content: "", dest: /etc/cloud/cloud-init.disabled, force: false, mode: "0644"}
 
-- name: Apport off
-  ansible.builtin.lineinfile: {path: /etc/default/apport, regexp: '^enabled=', line: enabled=0}
-
 - name: Disable unwanted units
   ansible.builtin.systemd_service:
     name: "{{ item }}"
@@ -49,16 +57,6 @@
     state: stopped
   loop:
     - ModemManager.service
-    - multipathd.service
-    - open-iscsi.service
-    - iscsid.socket
-    - apport.service
-    - apport-forward.socket
-    - apport-autoreport.path
-    - apport-autoreport.timer
     - networkd-dispatcher.service
-    - mdcheck_start.timer
-    - mdcheck_continue.timer
-    - mdmonitor-oneshot.timer
   register: svc
   failed_when: svc.failed and 'Could not find' not in (svc.msg | default(''))

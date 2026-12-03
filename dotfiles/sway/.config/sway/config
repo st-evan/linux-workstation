@@ -202,45 +202,123 @@ mode "resize" {
     bindsym Escape mode "default"
 }
 bindsym $mod+r mode "resize"
-#
+
+#################################################################################################
+#################################################################################################
+#################### COMMENTED OUT IN FAVOUR OF CUSTOM SETTINGS! ################################
+
 # Utilities:
 #
     # Special keys to adjust volume via PulseAudio
-    bindsym --locked XF86AudioMute exec pactl set-sink-mute \@DEFAULT_SINK@ toggle
-    bindsym --locked XF86AudioLowerVolume exec pactl set-sink-volume \@DEFAULT_SINK@ -5%
-    bindsym --locked XF86AudioRaiseVolume exec pactl set-sink-volume \@DEFAULT_SINK@ +5%
-    bindsym --locked XF86AudioMicMute exec pactl set-source-mute \@DEFAULT_SOURCE@ toggle
+#    bindsym --locked XF86AudioMute exec pactl set-sink-mute \@DEFAULT_SINK@ toggle
+#    bindsym --locked XF86AudioLowerVolume exec pactl set-sink-volume \@DEFAULT_SINK@ -5%
+#    bindsym --locked XF86AudioRaiseVolume exec pactl set-sink-volume \@DEFAULT_SINK@ +5%
+#    bindsym --locked XF86AudioMicMute exec pactl set-source-mute \@DEFAULT_SOURCE@ toggle
     # Special keys to adjust brightness via brightnessctl
-    bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
-    bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+#    bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+#    bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
     # Special key to take a screenshot with grim
-    bindsym Print exec grim
+#    bindsym Print exec grim
 
 #
 # Status Bar:
 #
 # Read `man 5 sway-bar` for more information about this section.
-bar {
-    position top
+#bar {
+#    position top
 
     # When the status_command prints a new line to stdout, swaybar updates.
     # The default just shows the current date and time.
-    status_command while date +'%Y-%m-%d %X'; do sleep 1; done
+#    status_command while date +'%Y-%m-%d %X'; do sleep 1; done
 
-    colors {
-        statusline #ffffff
-        background #323232
-        inactive_workspace #32323200 #32323200 #5c5c5c
-    }
-}
+#    colors {
+#        statusline #ffffff
+#        background #323232
+#        inactive_workspace #32323200 #32323200 #5c5c5c
+#    }
+#}
+
+################################################################################################
+###############################################################################################
+###############################################################################################
 
 include /etc/sway/config.d/*
 
-#
+#==============================================================================================
 ##
-### FROM THIS POINT LAYS MY OWN CUSTOM BINDINGS
+### FROM THIS POINT LAYS MY OWN CUSTOM CONFIGURATIONS
 ##
-#
+#==============================================================================================
 
-  # Launch foot running Bash directly (set incase tmux ever fails)
-  bindsym $mod+Shift+Return exec foot bash
+# Launch foot running Bash directly (set incase tmux ever fails)
+bindsym $mod+Shift+Return exec foot bash
+
+# Typography
+# Use Microsoft's open-source alternative to Segoe UI.
+font pango:Selawik 10
+
+# Wallpaper and lock screen
+# Share the same wallpaper between the desktop and lock screen.
+set $wall ~/.local/share/backgrounds/aero-horizon.png
+set $lock swaylock -f -c 0a3a5a -i $wall -s fill
+
+output * bg $wall fill #0a3a5a
+
+# Window decorations
+# Keep tiled windows minimalist and retain title bars on
+# floating windows.
+default_border pixel 2
+default_floating_border normal 2
+
+# Aero Horizon window colour palette.
+#                       border  background text    indicator child_border
+client.focused          #78dcff #165980    #ffffff #a6efff   #78dcff
+client.focused_inactive #376680 #123c58    #cfefff #376680   #376680
+client.unfocused        #25465c #102b40    #a5c1d3 #25465c   #25465c
+client.urgent           #ff9b6b #803d25    #ffffff #ff9b6b   #ff9b6b
+client.background      #0a3a5a
+
+# Status bar
+# Use Waybar instead of Sway's default status bar.
+bar {
+    swaybar_command waybar
+}
+
+# Desktop notifications
+exec mako
+
+# Idle and power management
+# Lock the screen after 5 minutes of inactivity.
+# Turn off displays after 10 minutes.
+# Suspend the system after 20 minutes.
+# Ensure the session is locked before suspension.
+exec swayidle -w \
+    timeout 300 '$lock' \
+    timeout 900 'swaymsg "output * power off"' \
+        resume 'swaymsg "output * power on"' \
+    timeout 1200 'systemctl suspend' \
+    before-sleep '$lock'
+
+# Manually lock the session with Super+Escape.
+bindsym $mod+Escape exec $lock
+
+# Screenshots
+# Print: interactively select a region.
+# Shift+Print: capture the entire desktop.
+bindsym Print exec ~/.local/bin/shot region
+bindsym Shift+Print exec ~/.local/bin/shot full
+
+# Audio controls
+# Allow multimedia keys to work even when the screen is locked.
+# Limit maximum volume to 100%.
+bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+
+# Display brightness controls
+# Adjust brightness in increments of 5%.
+bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+
+
