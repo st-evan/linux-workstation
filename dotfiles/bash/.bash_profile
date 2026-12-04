@@ -13,7 +13,7 @@ case $- in
         if [ -z "$TMUX" ] && command -v tmux >/dev/null 2>&1; then
    
           # Attach to the session named "main", or create it if it does not exist.
-          tmux new-session -A -s main
+          tmux new-session -A -s main -c "$HOME/desk"
         fi
         ;;
 

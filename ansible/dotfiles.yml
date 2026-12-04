@@ -10,3 +10,16 @@
       register: stow
       check_mode: false
       changed_when: "'LINK:' in stow.stderr"
+
+    - name: Workspace directory
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/desk"
+        state: directory
+        mode: "0755"
+
+    - name: Workspace README (never overwritten)
+      ansible.builtin.copy:
+        src: desk-README.txt
+        dest: "{{ ansible_facts['env']['HOME'] }}/desk/README.txt"
+        force: false
+        mode: "0644"

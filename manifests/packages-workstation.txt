@@ -5,7 +5,7 @@ pipewire pipewire-pulse wireplumber pulsemixer
 # graphics
 intel-media-va-driver vainfo mesa-utils libgl1-mesa-dri
 # laptop/maintenance
-network-manager tlp acpi lm-sensors smartmontools testdisk efibootmgr
+ufw network-manager tlp acpi lm-sensors smartmontools testdisk efibootmgr
 # storage
 exfatprogs ntfs-3g mtp-tools udiskie
 # apps

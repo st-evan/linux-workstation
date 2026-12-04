@@ -59,3 +59,12 @@ No USB stick, so the installer ran from a temporary partition on the same disk:
 - Purged: snapd, lxd-installer, kdump-tools, open-vm-tools, apport, open-iscsi, multipath-tools, mdadm, landscape-common, lxd-agent-loader. All are in the baseline purge task (apport lineinfile removed). Kept update-notifier-common, needrestart, unattended-upgrades. Never run apt autoremove without checking `apt-get -s autoremove`.
 - bootstrap.sh installs ansible-core/stow/tmux, moves aside .bashrc/.bash_profile, runs site.yml (root) and dotfiles.yml (user), then reboots after a 10 s countdown.
 - battery-watch: user service (/etc/systemd/user, enabled globally); warns at 20%, critical at 15%, suspends at 10%; alerts via mako and tmux display-message.
+
+## 2026-12-04: workspace, firewall, VS Code, keys
+- ~/desk is the personal workspace. Created by dotfiles.yml with a never-overwritten README; contents are never in the repo. tty1 tmux `main` and foot's `graphical` session start there; alias `desk` cds to it.
+- ufw: deny incoming, allow outgoing, managed in the baseline role (command-based; no ufw module in ansible-core).
+- VS Code: apt repo file matches the repo copy; debconf code/add-microsoft-repo=false set via Ansible; runs under xdg_shell (native Wayland). Settings in dotfiles/vscode.
+- Rust: no global rust-analyzer; VS Code extension used. rustfmt and clippy are not installed (add with rustup if wanted).
+- Keys: F1-F3 volume/mute work with Fn held; F8 airplane mode works; F5/F6 brightness not working, under investigation.
+- NetworkManager switch (manual, not in Ansible, because the NIC name and the connection drop make it unsafe to automate): wrote /etc/netplan/01-networkmanager.yaml with renderer: NetworkManager, removed the installer netplan files (they hold Wi-Fi passwords), masked systemd-networkd-wait-online, disabled the three networkd sockets and systemd-networkd.service, stopped netplan-wpa-wlp3s0, flushed wlp3s0, restarted NetworkManager, then `nmcli --ask device wifi connect <SSID>`. Metered is set per profile.
+- set aliases copy and paste to wl-copy and wl-paste in `~/.bashrc`

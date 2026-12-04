@@ -228,3 +228,9 @@ fi
 # pager that allows navigation without flooding the terminal with text.
 # Press q to quit, Space to advance a page, and / to search.
 alias help-me='less ~/linux-workstation/docs/help.md'
+
+alias desk='cd ~/desk'
+
+alias copy='wl-copy'
+
+alias paste='wl-paste'

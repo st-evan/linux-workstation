@@ -2,6 +2,13 @@
 - name: Keyring directory
   ansible.builtin.file: {path: /etc/apt/keyrings, state: directory, mode: "0755"}
 
+- name: Don't let the code package add its own repo
+  ansible.builtin.debconf:
+    name: code
+    question: code/add-microsoft-repo
+    vtype: boolean
+    value: "false"
+
 - name: Third-party apt keys, sources and pins
   ansible.builtin.copy:
     src: "{{ item.src }}"
@@ -46,6 +53,18 @@
 - name: Load Firefox profile
   ansible.builtin.command: apparmor_parser -r /etc/apparmor.d/usr.lib.firefox.firefox
   when: aa_profile.changed
+
+- name: Firewall status
+  ansible.builtin.command: ufw status
+  register: ufw_status
+  changed_when: false
+
+- name: Enable firewall (deny incoming, allow outgoing)
+  ansible.builtin.shell: |
+    ufw default deny incoming
+    ufw default allow outgoing
+    ufw --force enable
+  when: "'inactive' in ufw_status.stdout"
 
 - name: Disable cloud-init
   ansible.builtin.copy: {content: "", dest: /etc/cloud/cloud-init.disabled, force: false, mode: "0644"}
