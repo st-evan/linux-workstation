@@ -68,3 +68,12 @@ No USB stick, so the installer ran from a temporary partition on the same disk:
 - Keys: F1-F3 volume/mute work with Fn held; F8 airplane mode works; F5/F6 brightness not working, under investigation.
 - NetworkManager switch (manual, not in Ansible, because the NIC name and the connection drop make it unsafe to automate): wrote /etc/netplan/01-networkmanager.yaml with renderer: NetworkManager, removed the installer netplan files (they hold Wi-Fi passwords), masked systemd-networkd-wait-online, disabled the three networkd sockets and systemd-networkd.service, stopped netplan-wpa-wlp3s0, flushed wlp3s0, restarted NetworkManager, then `nmcli --ask device wifi connect <SSID>`. Metered is set per profile.
 - set aliases copy and paste to wl-copy and wl-paste in `~/.bashrc`
+
+## 2026-12-07: brightness, USB, Android, development, maintenance
+- Brightness: /sys/class/backlight/intel_backlight/brightness was root:root 644 and brightnessctl ships no udev rule. Added roles/laptop/files/90-backlight.rules (chgrp video, g+w), deployed by Ansible with a udevadm trigger and a video-group task (uses SUDO_USER, works under sudo-rs). F5/F6 now adjust brightness. My earlier "works through logind" claim was wrong.
+- Keyboard: F-keys are primary; media functions need Fn. Sway grabs bound XF86 keys, so wev never sees them.
+- udiskie: systemd user service (gir1.2-notify-0.7 for notifications), automount on, tray off, ignores internal disks. A foreground instance alongside the service gives AlreadyMounted. A tmux alert via event_hook was tried and abandoned.
+- Android (Poco M7, 2717:ff40 in MTP mode): manual phone-mount/phone-umount functions in .bashrc (go-mtpfs at ~/mnt/phone). Unlock and File transfer stay manual by design. udev/systemd automation considered, not built.
+- Development: uv 0.13.10, rustc/cargo 1.100.1 (minimal rustup profile) installed with upstream curl|sh installers, tracked in manifests/external-tools.txt. Rootless Podman verified (rootless: true, pasta, subuid/subgid, hello-world). GitHub SSH skipped (VS Code sign-in; push from VS Code). Bluetooth not used, not installed.
+- Maintenance: unattended-upgrades Allowed-Origins are Ubuntu only (Firefox and code update via manual apt). fstrim.timer weekly, ran today. SMART PASSED. Swap is a 4 GB /swap.img, 0 B used; zram deferred until real load shows swap use.
+- /root verified clean after an accidental sudo run of dotfiles.yml.

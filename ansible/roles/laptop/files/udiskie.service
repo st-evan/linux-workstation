@@ -1,0 +1,9 @@
+[Unit]
+Description=udiskie automounter
+
+[Service]
+ExecStart=/usr/bin/udiskie
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

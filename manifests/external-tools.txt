@@ -1,0 +1,3 @@
+# Installed outside apt (versions as of 2026-12-07). Both are curl|sh installers; no checksum is pinned, so upstream is trusted.
+uv 0.13.10      curl -LsSf https://astral.sh/uv/install.sh | sh -> ~/.local/bin ; update: uv self update
+rustup/rustc 1.100.1 (minimal profile) curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal -> ~/.cargo; update: rustup update

@@ -31,3 +31,27 @@
 - name: Enable watcher for all users
   ansible.builtin.systemd_service: {name: battery-watch.service, enabled: true, scope: global}
   when: bat_present.stat.exists
+
+- name: udiskie user unit
+  ansible.builtin.copy: {src: udiskie.service, dest: /etc/systemd/user/udiskie.service, mode: "0644"}
+
+- name: Enable udiskie for all users
+  ansible.builtin.systemd_service: {name: udiskie.service, enabled: true, scope: global}
+
+- name: Backlight udev rule (brightnessctl needs write access)
+  ansible.builtin.copy:
+    src: 90-backlight.rules
+    dest: /etc/udev/rules.d/90-backlight.rules
+    mode: "0644"
+  register: bl_rule
+
+- name: Apply backlight rule now
+  ansible.builtin.shell: udevadm control --reload && udevadm trigger --subsystem-match=backlight --action=add
+  when: bl_rule.changed
+
+- name: Invoking user in video group
+  ansible.builtin.user:
+    name: "{{ lookup('ansible.builtin.env', 'SUDO_USER') }}"
+    groups: video
+    append: true
+  when: lookup('ansible.builtin.env', 'SUDO_USER') | length > 0

@@ -224,6 +224,105 @@ if [[ $- == *i* ]]; then
     fi
 fi
 
+# Phone mounting functions for on-demand MTP access.
+#
+# Dependencies: go-mtpfs, fusermount, mountpoint, nohup
+# Mount location: ~/mnt/phone
+# Diagnostic log: ~/.cache/go-mtpfs.log
+
+# Mount the phone and display its available storage.
+phone-mount() {
+    local dir="$HOME/mnt/phone"
+    local log="$HOME/.cache/go-mtpfs.log"
+    local pid i
+
+    # Create the mount point and log directory if needed.
+    mkdir -p "$dir" "$HOME/.cache" || return 1
+
+    # Avoid mounting over an existing mount.
+    if mountpoint -q "$dir"; then
+        echo "Already mounted."
+        ls "$dir"
+        return
+    fi
+
+    # Start go-mtpfs in the background.
+    # Protect it against terminal hangups, disconnect stdin,
+    # and redirect standard output and errors to the log.
+    nohup go-mtpfs "$dir" >"$log" 2>&1 </dev/null &
+
+    # Record the background process ID for failure handling.
+    pid=$!
+
+    # Allow up to 10 seconds for the phone to mount.
+    # Check once per second, exiting early on success
+    # or if the mounting process terminates.
+    for i in $(seq 1 10); do
+        sleep 1
+
+        if mountpoint -q "$dir"; then
+            echo "Phone mounted at $dir"
+            ls "$dir"
+            return
+        fi
+
+        # Check whether go-mtpfs is still running.
+        # Signal 0 checks process existence without killing it.
+        kill -0 "$pid" 2>/dev/null || break
+    done
+
+    # Terminate the mounting process if it is still running.
+    # Prevent abandoned processes from interfering with retries.
+    kill "$pid" 2>/dev/null
+
+    echo "Mount failed or timed out."
+    echo "Unlock your phone and select File transfer."
+    echo "Log: $log"
+    return 1
+}
+
+
+# Unmount the phone normally before disconnecting the cable.
+phone-umount() {
+    local dir="$HOME/mnt/phone"
+
+    # Nothing needs to be done if it is not mounted.
+    if ! mountpoint -q "$dir"; then
+        echo "Phone is not mounted."
+        return 0
+    fi
+
+    # Perform a normal FUSE unmount.
+    # This may fail if files are still open or in use.
+    if fusermount -u "$dir"; then
+        echo "Phone unmounted."
+    else
+        echo "Unmount failed. Close any files in use."
+        return 1
+    fi
+}
+
+
+# Recover from a stale or inaccessible phone mount.
+# Use only when normal unmounting fails, particularly
+# after accidentally disconnecting the USB cable.
+#
+# Do not use during active file transfers.
+force-phone-unmount() {
+    local dir="$HOME/mnt/phone"
+
+    # Perform a lazy FUSE unmount.
+    # Detach the mount immediately and defer cleanup
+    # until outstanding filesystem references are released.
+    if fusermount -uz "$dir"; then
+        echo "Phone mount detached."
+    else
+        echo "Unable to detach phone mount."
+        return 1
+    fi
+}
+
+
 # Open the workstation documentation using less, a searchable terminal
 # pager that allows navigation without flooding the terminal with text.
 # Press q to quit, Space to advance a page, and / to search.
@@ -234,3 +333,4 @@ alias desk='cd ~/desk'
 alias copy='wl-copy'
 
 alias paste='wl-paste'
+

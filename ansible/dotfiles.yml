@@ -1,12 +1,17 @@
 ---
 - name: Personal dotfiles (run as user, no sudo)
   hosts: localhost
+  pre_tasks:
+    - name: Refuse to run as root
+      ansible.builtin.assert:
+        that: ansible_facts['user_uid'] != 0
+        fail_msg: "Run without sudo: ansible-playbook dotfiles.yml"
   tasks:
     - name: Stow packages
       ansible.builtin.command: >
         stow {{ '-n' if ansible_check_mode else '' }} -v
         -d {{ playbook_dir }}/../dotfiles -t {{ ansible_facts['env']['HOME'] }}
-        bash tmux sway foot waybar scripts wallpaper fonts mako vscode
+        bash tmux sway foot waybar scripts wallpaper fonts mako vscode udiskie
       register: stow
       check_mode: false
       changed_when: "'LINK:' in stow.stderr"
@@ -23,3 +28,11 @@
         dest: "{{ ansible_facts['env']['HOME'] }}/desk/README.txt"
         force: false
         mode: "0644"
+
+    - name: uv
+      ansible.builtin.shell: curl -LsSf https://astral.sh/uv/install.sh | sh
+      args: {creates: "{{ ansible_facts['env']['HOME'] }}/.local/bin/uv"}
+
+    - name: rustup (minimal profile)
+      ansible.builtin.shell: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+      args: {creates: "{{ ansible_facts['env']['HOME'] }}/.cargo/bin/rustup"}

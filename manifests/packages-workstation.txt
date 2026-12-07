@@ -1,5 +1,5 @@
 # graphical
-fonts-font-awesome sway swaybg swayidle swaylock foot wl-clipboard grim slurp mako-notifier xwayland xdg-desktop-portal-wlr xdg-desktop-portal-gtk polkitd lxqt-policykit brightnessctl waybar libnotify-bin
+wmenu fonts-font-awesome sway swaybg swayidle swaylock foot wl-clipboard grim slurp mako-notifier xwayland xdg-desktop-portal-wlr xdg-desktop-portal-gtk polkitd lxqt-policykit brightnessctl waybar libnotify-bin gir1.2-notify-0.7
 # audio
 pipewire pipewire-pulse wireplumber pulsemixer
 # graphics
@@ -14,4 +14,4 @@ go-mtpfs l3afpad
 # dev
 build-essential gdb pkg-config python3-venv podman uidmap passt
 # cli
-ripgrep fd-find fzf btop ncdu jq curl rsync unzip zip 7zip zstd tree
+wev ripgrep fd-find fzf btop ncdu jq curl rsync unzip zip 7zip zstd tree

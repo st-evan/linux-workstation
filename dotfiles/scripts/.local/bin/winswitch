@@ -1,0 +1,39 @@
+#!/bin/sh
+
+# Lightweight Sway window switcher.
+# Select and focus an open window from any workspace.
+#
+# Dependencies: swaymsg, jq, wmenu
+# No background daemon required.
+
+# Retrieve Sway's container tree and extract open windows.
+# Each entry contains the container ID, application name,
+# and window title, separated by tabs.
+#
+# Display the entries in a case-insensitive wmenu popup
+# with up to 10 visible lines.
+#
+# Exit gracefully if the user cancels the selection.
+
+sel=$(swaymsg -t get_tree | jq -r '
+    .. | objects | select(.pid != null)
+    | [.id, (.app_id // .window_properties.class // "?"), .name]
+    | @tsv
+' | wmenu -i -l 10 -p "Window:") || exit 0
+
+# Exit if the selection is empty.
+[ -n "$sel" ] || exit 0
+
+# Extract the container ID from the first tab-separated field.
+id=$(printf '%s' "$sel" | cut -f1)
+
+# Validate the container ID.
+# Reject empty values and anything containing non-numeric
+# characters to prevent malformed Sway commands.
+case "$id" in
+    ''|*[!0-9]*) exit 0 ;;
+esac
+
+# Focus the selected window.
+# Sway automatically switches to its workspace if necessary.
+swaymsg -q "[con_id=$id] focus"

@@ -321,4 +321,5 @@ bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ tog
 bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
 bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
 
-
+# Open wmenu for sway
+bindsym $mod+Tab exec ~/.local/bin/winswitch
