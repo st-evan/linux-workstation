@@ -83,3 +83,10 @@ No USB stick, so the installer ran from a temporary partition on the same disk:
 - tmux: after-new-window hook tags windows created in foot-managed sessions, so unowned windows no longer escape the cleanup.
 - Welcome banner removed; replaced by a tmux status bar and a one-line hint on plain consoles.
 - help.md: wmenu and window switcher documented.
+
+## 2026-12-09: layout bar, foot reaping, update audit
+- Waybar custom/layout module: scripts/ws-layout (swaymsg subscribe + jq on the focused workspace's .representation, JSON, prints only on change).
+- foot windows now close when the last tmux window they own is destroyed: tmux window-unlinked hook runs scripts/foot-reap, which takes the foot-tmux flock and detaches managed clients owning no windows. Before this, `exit` in a second foot showed the first foot's window.
+- apt: Dec 7 and 8 unattended-upgrades runs skipped by ConditionACPower; Dec 5 failed (network not online, then a download failure). Metered-flag effect unconfirmed. Manual apt upgrade run; reboot required.
+- openssh-server purged and added to the purge list.
+- help.md: layout keys, stock aliases, scripts, updates wording.

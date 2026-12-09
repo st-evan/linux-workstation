@@ -1,0 +1,39 @@
+#!/bin/sh
+
+# Display the focused workspace's native container hierarchy.
+# Emit Waybar JSON whenever the representation changes.
+
+layout() {
+    tree=$(swaymsg -t get_tree) || return 1
+
+    printf '%s\n' "$tree" | jq -ce '
+        [.. | objects
+         | select(.type? == "workspace")
+         | select(any(.. | objects; .focused? == true))]
+        | .[0] // {}
+        | {
+            text: (.representation // "[]"),
+            tooltip: ("workspace " + (.name // "?"))
+        }'
+}
+
+last=""
+
+refresh() {
+    # Preserve the previous display if the query fails.
+    out=$(layout) || return
+
+    # Avoid emitting duplicate updates.
+    [ "$out" = "$last" ] && return
+
+    printf '%s\n' "$out"
+    last=$out
+}
+
+# The subscription acknowledgement triggers the initial refresh.
+# Subsequent events trigger updates as the layout changes.
+swaymsg -t subscribe -m '["workspace","window","binding"]' |
+while read -r _; do
+    sleep 0.05
+    refresh
+done

@@ -7,7 +7,7 @@
   "margin-right": 6,
   "spacing": 5,
 
-  "modules-left": ["sway/workspaces", "sway/mode"],
+  "modules-left": ["sway/workspaces", "sway/mode", "custom/layout"],
   "modules-center": ["clock"],
   "modules-right": [
     "network",
@@ -16,6 +16,16 @@
     "memory",
     "battery"
   ],
+
+    "custom/layout": {
+    "exec": "~/.local/bin/ws-layout",
+    "return-type": "json",
+    "format": "{}",
+    "restart-interval": 2,
+    "escape": true,
+    "max-length": 60,
+    "tooltip": true
+  },
 
   "sway/workspaces": {
     "format": "{name}",
@@ -70,3 +80,5 @@
     "format-icons": ["", "", "", "", ""]
   }
 }
+
+

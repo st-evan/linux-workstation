@@ -50,6 +50,20 @@ Leave Sway from a terminal with `swaymsg exit`.
 - Every foot window, whether from Super+Enter or wmenu, goes through foot-tmux. Super+Shift+Return opens foot with plain bash if that wrapper is ever broken.
 - There is no file manager and no icon launcher.
 
+## Arranging windows (Sway layout)
+| Keys | Action |
+|---|---|
+| Super+b / Super+v | Next window opens beside (horizontal) / below (vertical) the focused one |
+| Super+e | Toggle between the two split directions |
+| Super+s / Super+w | Stacking / tabbed layout for the focused container |
+| Super+a | Focus the parent container (to move or resize a whole group) |
+| Super+r | Resize mode (arrows or h/j/k/l; Enter or Esc leaves) |
+| Super+space | Switch focus between tiled and floating windows |
+| Super+Shift+minus / Super+minus | Send window to scratchpad / show-hide it |
+| Super+0 / Super+Shift+0 | Workspace 10 / send window there |
+The bar shows the focused workspace's container tree. A letter marks each container's layout (H horizontal, V vertical, S stacked, T tabbed), with the apps inside the brackets.
+Super+Shift+e opens an exit prompt that needs a mouse click; `swaymsg exit` from a terminal is simpler.
+
 ## Aliases and helpers
 | Command | What it does |
 |---|---|

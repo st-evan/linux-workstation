@@ -1,0 +1,39 @@
+#!/bin/sh
+
+# Reconcile Foot-managed clients after a tmux window is destroyed.
+# Detach clients whose sessions no longer own any shared windows.
+# Invoke this script using run-shell -b to avoid lock deadlocks.
+
+session="graphical"
+lock="${XDG_RUNTIME_DIR:-/tmp}/foot-tmux-$(id -u).lock"
+
+# Serialize reconciliation with the foot-tmux wrapper.
+exec 9>"$lock" || exit 1
+flock -x 9 || exit 1
+
+# Prevent tmux subprocesses from inheriting the lock descriptor.
+tm() {
+    command tmux "$@" 9>&-
+}
+
+# If the shared session is gone, there is nothing to reconcile.
+tm has-session -t "=$session" 2>/dev/null || exit 0
+
+# Abort if ownership cannot be determined reliably.
+owners=$(tm list-windows -t "=$session" -F '#{@foot_owner}') || exit 1
+
+# Obtain a complete client snapshot before detaching anyone.
+clients=$(tm list-clients -F '#{client_name} #{session_id} #{@foot_managed}') || exit 1
+
+printf '%s\n' "$clients" |
+while read -r client sid managed; do
+    # Ignore unmanaged clients and incomplete records.
+    [ "$managed" = yes ] || continue
+    [ -n "$client" ] && [ -n "$sid" ] || continue
+
+    # Preserve sessions that still own at least one window.
+    printf '%s\n' "$owners" | grep -qxF -- "$sid" && continue
+
+    # Detach the orphaned client; its wrapper handles cleanup.
+    tm detach-client -t "$client"
+done
