@@ -1,0 +1,153 @@
+
+#!/bin/sh
+
+# Foot-aware tmux session management.
+#
+# All Foot instances share the "graphical" session group,
+# but independently select which tmux window they view.
+#
+# Each instance starts with a fresh shell and owns the
+# windows it creates.
+#
+# When Foot closes:
+#   - Transfer owned windows to surviving viewers.
+#   - Destroy owned windows that have no surviving viewer.
+#   - Remove the instance's temporary grouped session.
+#
+# Dependencies: tmux, flock
+
+session="graphical"
+dir="$HOME/desk"
+client_session=""
+grouped=0
+
+# Serialize session creation and cleanup.
+lock="${XDG_RUNTIME_DIR:-/tmp}/foot-tmux-$(id -u).lock"
+
+exec 9>"$lock" || exit 1
+
+# Prevent tmux processes from inheriting the lock descriptor.
+tm() {
+    command tmux "$@" 9>&-
+}
+
+
+# Transfer or destroy windows when their owner closes.
+cleanup() {
+    trap - EXIT
+    trap '' HUP INT TERM
+
+    [ -n "$client_session" ] || return 0
+
+    flock -x 9 || return 1
+
+    # Inspect every window in the shared graphical group.
+    tm list-windows -t "=$session" \
+        -F '#{window_id} #{@foot_owner}' 2>/dev/null |
+    while read -r window_id owner; do
+
+        # Ignore windows belonging to other Foot instances.
+        [ "$owner" = "$client_session" ] || continue
+
+        # Find a surviving Foot client viewing this window.
+        #
+        # Exclude the closing session and clients that
+        # are not managed by this wrapper.
+        #
+        # If multiple viewers exist, choose the first.
+        new_owner=$(
+            tm list-clients \
+                -F '#{session_id} #{window_id} #{@foot_managed}' \
+                2>/dev/null |
+            awk -v old="$client_session" -v win="$window_id" '
+                $1 != old && $2 == win && $3 == "yes" {
+                    print $1
+                    exit
+                }
+            '
+        )
+
+        if [ -n "$new_owner" ]; then
+
+            # Transfer ownership to the surviving viewer.
+            tm set-option -w -t "$window_id" \
+                @foot_owner "$new_owner"
+
+        else
+
+            # No surviving viewer: destroy the window
+            # and its associated panes and shells.
+            tm kill-window -t "$window_id" 2>/dev/null
+
+        fi
+    done
+
+    # Remove the closing instance's managed-session marker.
+    tm set-option -u -t "$client_session" \
+        @foot_managed 2>/dev/null
+
+    # Destroy temporary grouped sessions.
+    #
+    # The named graphical session remains available
+    # until its final shared window is destroyed.
+    if [ "$grouped" -eq 1 ]; then
+        tm kill-session -t "$client_session" 2>/dev/null
+    fi
+
+    flock -u 9
+}
+
+
+# Run cleanup on normal exit or terminal termination.
+trap cleanup EXIT
+trap 'exit 0' HUP INT TERM
+
+
+# Prevent simultaneous launches from racing.
+flock -x 9 || exit 1
+
+if tm has-session -t "=$session" 2>/dev/null; then
+
+    # Join the existing graphical session group.
+    client_session=$(tm new-session -d -t "$session" \
+        -P -F '#{session_id}') || exit 1
+
+    grouped=1
+
+    tm set-option -t "$client_session" \
+        destroy-unattached off || exit 1
+
+    # Create and select a fresh tmux window.
+    window_id=$(tm new-window -t "$client_session:" \
+        -c "$dir" -P -F '#{window_id}') || exit 1
+
+else
+
+    # First Foot instance: create the graphical session.
+    # Its initial window is used directly.
+    client_session=$(tm new-session -d -s "$session" \
+        -c "$dir" -P -F '#{session_id}') || exit 1
+
+    tm set-option -t "$client_session" \
+        destroy-unattached off || exit 1
+
+    window_id=$(tm display-message \
+        -p -t "$client_session:" '#{window_id}') || exit 1
+
+fi
+
+
+# Identify this session as belonging to a managed Foot.
+tm set-option -t "$client_session" \
+    @foot_managed yes || exit 1
+
+# Register ownership of its initial window.
+tm set-option -w -t "$window_id" \
+    @foot_owner "$client_session" || exit 1
+
+# Allow other Foot instances to launch.
+flock -u 9
+
+# Attach without replacing the wrapper.
+# The wrapper must survive to perform cleanup.
+tm attach-session -t "$client_session"

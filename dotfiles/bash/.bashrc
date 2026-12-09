@@ -163,65 +163,12 @@ if [ -n "$TMUX" ]; then
 
 fi
 
-
-# Display a welcome message identifying the current workspace, its
-# intended role, and how to access the workstation documentation.
-# Inside tmux, display the message only once per session rather than
-# repeating it every time a new window or pane is created.
-# Outside tmux, display instructions appropriate to the virtual console.
-
-# Only display welcome messages in interactive Bash shells.
-if [[ $- == *i* ]]; then
-
-    # Determine whether the current shell is running inside tmux.
-    if [ -n "$TMUX" ]; then
-
-        # Check whether this tmux session has already displayed its
-        # welcome message. @welcomed is a custom tmux session option.
-        # -q suppresses errors if the option does not exist.
-        # -v returns only the option's value.
-        if [ -z "$(tmux show-options -qv @welcomed)" ]; then
-
-            # Mark this session as welcomed so subsequent windows
-            # and panes do not repeat the message.
-            tmux set-option @welcomed 1
-
-            # Retrieve the session name associated with the current pane.
-            s=$(tmux display-message -p -t "$TMUX_PANE" '#S')
-
-            # Display the session name and session navigation shortcut.
-            printf '\nSession: %s   (Ctrl+B s browses sessions)\n' "$s"
-
-            # Explain the intended role of the current tmux session.
-            # main is the terminal workspace normally accessed from tty1.
-            # graphical is the workspace normally accessed from Foot in Sway.
-            # Any other session is treated as a custom workspace.
-            case "$s" in
-                main)      printf 'Terminal workspace. Graphical: tty2.\n' ;;
-                graphical) printf 'Graphical workspace (Sway on tty2).\n' ;;
-                *)         printf 'Custom tmux workspace.\n' ;;
-            esac
-
-            # Remind the user how to access workstation documentation.
-            printf '#>> lost or confused? Type: help-me\n\n'
-        fi
-    else
-
-        # Outside tmux, identify the current terminal device and display
-        # instructions based on its assigned role.
-        #
-        # tty1: primary terminal workspace; provide the tmux attach command.
-        # tty2: reserved for automatic Sway startup in .bash_profile.
-        # tty3+: ordinary consoles for help, administration and recovery.
-        case "$(tty)" in
-            /dev/tty1) printf '\nTerminal console. Attach: tmux attach -t main\n' ;;
-            /dev/tty2) printf '\nYou should not be seeing this. Sway should run automatically. Was ~/.bash_profile modified? Type: sway\n';;
-            /dev/tty[3-9]|/dev/tty[1-9][0-9]) printf '\nFree console (tty3+). Docs: help\n' ;;
-        esac
-
-        # Make documentation discoverable regardless of terminal device.
-        printf '#>> lost or confused? Type: help-me\n\n'
-    fi
+# One-line hint on plain consoles. Inside tmux the status bar shows the context.
+if [[ $- == *i* && -z "$TMUX" && -z "$WAYLAND_DISPLAY" ]]; then
+    case "$(tty)" in
+        /dev/tty1)     printf '\ntty1: plain shell. Back to tmux: tmux attach -t main | confused? type: help-me\n\n' ;;
+        /dev/tty[3-9]) printf '\n%s: plain shell | confused? type: help-me\n\n' "$(tty | sed 's|/dev/||')" ;;
+    esac
 fi
 
 # Phone mounting functions for on-demand MTP access.

@@ -77,3 +77,9 @@ No USB stick, so the installer ran from a temporary partition on the same disk:
 - Development: uv 0.13.10, rustc/cargo 1.100.1 (minimal rustup profile) installed with upstream curl|sh installers, tracked in manifests/external-tools.txt. Rootless Podman verified (rootless: true, pasta, subuid/subgid, hello-world). GitHub SSH skipped (VS Code sign-in; push from VS Code). Bluetooth not used, not installed.
 - Maintenance: unattended-upgrades Allowed-Origins are Ubuntu only (Firefox and code update via manual apt). fstrim.timer weekly, ran today. SMART PASSED. Swap is a 4 GB /swap.img, 0 B used; zram deferred until real load shows swap use.
 - /root verified clean after an accidental sudo run of dotfiles.yml.
+
+## 2026-12-08: foot-tmux, status bar
+- foot windows run scripts/foot-tmux: each gets its own grouped tmux session over the shared `graphical` base session, in ~/desk. Windows carry @foot_owner; on close they pass to a foot still viewing them, otherwise are killed. flock serializes launches and cleanup. destroy-unattached stays off, because the wrapper's cleanup does the destroying and the option would reap the base session first.
+- tmux: after-new-window hook tags windows created in foot-managed sessions, so unowned windows no longer escape the cleanup.
+- Welcome banner removed; replaced by a tmux status bar and a one-line hint on plain consoles.
+- help.md: wmenu and window switcher documented.

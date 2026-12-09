@@ -29,7 +29,7 @@
 
 - name: Purge unwanted packages
   ansible.builtin.apt:
-    name: [snapd, lxd-installer, kdump-tools, open-vm-tools, apport, open-iscsi, multipath-tools, mdadm, landscape-common, lxd-agent-loader]
+    name: [snapd, lxd-installer, kdump-tools, open-vm-tools, apport, open-iscsi, multipath-tools, mdadm, openssh-server, landscape-common, lxd-agent-loader]
     state: absent
     purge: true
   register: purged
