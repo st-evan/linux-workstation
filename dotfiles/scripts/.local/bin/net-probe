@@ -1,0 +1,116 @@
+#!/bin/sh
+
+# Internet connectivity monitor for Waybar.
+#
+# Alternate between Cloudflare and Google on each probe.
+# Declare an outage after consecutive failures.
+# Restore online status immediately after a successful probe.
+#
+# States:
+#   ok     - Internet reachable.
+#   down   - Consecutive probes failed.
+#   nolink - No IPv4 or IPv6 default route.
+#
+# Dependencies: curl, iproute2, awk.
+
+# Ensure consistent numeric formatting regardless of locale.
+export LC_ALL=C
+
+# Configurable HTTPS connectivity endpoints.
+cloudflare="${PROBE_URL_1:-https://cp.cloudflare.com/generate_204}"
+google="${PROBE_URL_2:-https://connectivitycheck.gstatic.com/generate_204}"
+
+# Delay in seconds between completed probes.
+every="${PROBE_INTERVAL:-5}"
+
+# Consecutive failures required to declare an outage.
+need="${PROBE_FAILS:-2}"
+
+# Track consecutive failures and the next provider.
+fails=0
+next=cloudflare
+
+# Run continuously, emitting JSON updates for Waybar.
+while :; do
+
+    # Skip remote probes when neither an IPv4 nor an IPv6
+    # default route exists.
+    if [ -z "$(ip -4 route show default 2>/dev/null)" ] &&
+       [ -z "$(ip -6 route show default 2>/dev/null)" ]; then
+
+        # Reset the failure counter when the route disappears.
+        fails=0
+
+        printf '{"text":"no link","alt":"nolink","class":"nolink","tooltip":"no default route"}\n'
+
+    else
+
+        # Select the current provider and prepare the next.
+        # Alternate regardless of whether the probe succeeds.
+        case "$next" in
+            cloudflare)
+                url="$cloudflare"
+                provider="Cloudflare"
+                next=google
+                ;;
+            google)
+                url="$google"
+                provider="Google"
+                next=cloudflare
+                ;;
+        esac
+
+        # Perform an HTTPS request.
+        #
+        # -q                Ignore personal curl configuration.
+        # -sS               Suppress progress output.
+        # -o /dev/null      Discard the response body.
+        # --connect-timeout Limit connection establishment to 3s.
+        # --max-time        Limit the entire request to 4s.
+        # -w                Return HTTP status and request duration.
+        res=$(curl -q -sS -o /dev/null \
+            --connect-timeout 3 \
+            --max-time 4 \
+            -w '%{http_code} %{time_total}' \
+            "$url" 2>/dev/null)
+
+        # Capture curl's exit status to detect transport errors.
+        rc=$?
+
+        # Extract HTTP status and request duration.
+        code=${res%% *}
+        secs=${res##* }
+
+        if [ "$rc" -eq 0 ] && [ "$code" = 204 ]; then
+
+            # A successful probe immediately restores online
+            # status and resets the failure counter.
+            fails=0
+
+            # Convert total HTTPS request duration to milliseconds.
+            ms=$(awk -v s="$secs" 'BEGIN{printf "%d", s*1000}')
+
+            # Report connectivity, duration and provider.
+            printf '{"text":"%sms","alt":"ok","class":"ok","tooltip":"Internet reachable via %s (%sms)"}\n' \
+                "$ms" "$provider" "$ms"
+
+        else
+
+            # Count consecutive failures without capping.
+            # The actual count is displayed in the tooltip.
+            fails=$((fails + 1))
+
+            # Declare an outage once the failure threshold is met.
+            # Until then, Waybar retains its previous state.
+            if [ "$fails" -ge "$need" ]; then
+
+                printf '{"text":"no internet","alt":"down","class":"down","tooltip":"%s consecutive failures; last probe: %s (HTTP %s, curl exit %s)"}\n' \
+                    "$fails" "$provider" "${code:-000}" "$rc"
+
+            fi
+        fi
+    fi
+
+    # Wait before performing the next probe.
+    sleep "$every"
+done

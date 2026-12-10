@@ -90,3 +90,6 @@ No USB stick, so the installer ran from a temporary partition on the same disk:
 - apt: Dec 7 and 8 unattended-upgrades runs skipped by ConditionACPower; Dec 5 failed (network not online, then a download failure). Metered-flag effect unconfirmed. Manual apt upgrade run; reboot required.
 - openssh-server purged and added to the purge list.
 - help.md: layout keys, stock aliases, scripts, updates wording.
+
+## 2026-12-09: stow config
+- dotfiles/stow/.stowrc (linked to ~/.stowrc): --dir=$HOME/linux-workstation/dotfiles, --target=$HOME, --verbose=2, so stow works from any directory and reports every action. `stow` added to the dotfiles.yml package list; Ansible still passes -d/-t explicitly.

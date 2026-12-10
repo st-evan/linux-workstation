@@ -11,6 +11,7 @@
   "modules-center": ["clock"],
   "modules-right": [
     "network",
+    "custom/internet",
     "pulseaudio",
     "backlight",
     "memory",
@@ -21,7 +22,7 @@
     "exec": "~/.local/bin/ws-layout",
     "return-type": "json",
     "format": "{}",
-    "restart-interval": 2,
+    "restart-interval": 4,
     "escape": true,
     "max-length": 60,
     "tooltip": true
@@ -37,6 +38,19 @@
     "tooltip-format": "{:%A, %d %B %Y}"
   },
 
+  "custom/internet": {
+    "exec": "~/.local/bin/net-probe",
+    "return-type": "json",
+    "format": "{icon} {}",
+    "format-icons": {
+        "ok": "\uf0ac",
+        "down": "\uf071",
+        "nolink": "\uf127"
+    },
+    "restart-interval": 2,
+    "tooltip": true
+  },
+
   "network": {
     "interval": 3,
     "format-wifi": "  {essid} {signalStrength}%",
@@ -49,7 +63,7 @@
 
   "pulseaudio": {
     "format": "{icon}  {volume}%",
-    "format-muted": "  Muted",
+    "format-muted": "\uf026  Muted",
     "format-icons": {
       "default": ["", "", ""]
     },

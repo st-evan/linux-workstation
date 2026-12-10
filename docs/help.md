@@ -1,3 +1,17 @@
+# System Help
+
+This document is rendered using Glow, a terminal Markdown reader.
+
+| Key | Action |
+|---|---|
+| ↑ / ↓ | Scroll one line |
+| Page Up / Page Down | Scroll one page |
+| Home / End | Jump to beginning or end |
+| q | Exit |
+
+NOTE: If you see raw Markdown instead of formatting, Glow isn't installed. Press q to exit.
+---
+
 # Workstation help
 
 Ubuntu Server, terminal first. Sway (Wayland) launched manually in tty2.
@@ -73,7 +87,9 @@ Super+Shift+e opens an exit prompt that needs a mouse click; `swaymsg exit` from
 | `phone-mount` | Mount an Android phone at ~/mnt/phone (unlock it and choose File transfer first) |
 | `phone-umount` | Unmount it before unplugging |
 | `force-phone-unmount` | Lazy unmount after pulling the cable early |
-| `shot`, `winswitch`, `foot-tmux`, `battery-watch` | Scripts in ~/.local/bin (see dotfiles/scripts) |
+| `shot`, `winswitch`, `foot-tmux`, `foot-reap`, `ws-layout`, `battery-watch` | Scripts in ~/.local/bin (see dotfiles/scripts) |
+| `ll`, `la`, `l` | Ubuntu's default `ls` shortcuts (long list, all files, compact) |
+| `alert` | Pops a notification when a long command finishes: `sleep 5; alert` |
 
 ## Hardware behaviour
 - **Network:** NetworkManager. `nmcli device wifi list`, `nmcli --ask device wifi connect <SSID>`, `nmcli connection show`. Known networks auto-connect. Metered is per profile: `nmcli connection modify <name> connection.metered yes|no`. Metered connections skip unattended upgrades.
@@ -112,7 +128,7 @@ Ubuntu Server's installer configures netplan with systemd-networkd. This setup u
 6. Delete `/root/netplan-backup` once it works (it holds plaintext passwords). If it fails, copy the backup files back into `/etc/netplan/`, remove `01-networkmanager.yaml`, run `sudo netplan apply` and `sudo systemctl enable --now systemd-networkd`.
 
 ## Updates and packages
-- Security updates install themselves (unattended-upgrades) except on metered connections. No auto reboots. Login shows pending updates and "reboot required".
+- Security updates install themselves (unattended-upgrades) only while the laptop is on AC power, and Ubuntu's config skips metered connections. No auto-reboots. Login shows pending updates and "reboot required".
 - Firefox and VS Code come from their own apt repos and update only when you run `sudo apt update && sudo apt upgrade`.
 - snapd, cloud-init, apport and similar are removed or disabled. You shouldn't run `apt autoremove` without checking `apt-get -s autoremove` first.
 - uv and Rust come from upstream installers (manifests/external-tools.txt): `uv self update`, `rustup update`.

@@ -269,15 +269,20 @@ force-phone-unmount() {
     fi
 }
 
-
-# Open the workstation documentation using less, a searchable terminal
-# pager that allows navigation without flooding the terminal with text.
-# Press q to quit, Space to advance a page, and / to search.
-alias help-me='less ~/linux-workstation/docs/help.md'
-
 alias desk='cd ~/desk'
 
 alias copy='wl-copy'
 
 alias paste='wl-paste'
 
+# Display the local help document with Markdown formatting.
+# Fall back to plain text if Glow is unavailable.
+help-me() {
+    local file="$HOME/linux-workstation/docs/help.md"
+
+    if command -v glow >/dev/null 2>&1; then
+        glow -p "$file"
+    else
+        less "$file"
+    fi
+}

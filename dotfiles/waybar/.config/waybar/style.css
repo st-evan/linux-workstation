@@ -85,6 +85,7 @@ window#waybar {
 #backlight,
 #memory,
 #battery,
+#custom-internet,
 #custom-layout,
 #mode {
     margin: 4px 0;
@@ -98,6 +99,18 @@ window#waybar {
     border-radius: 10px;
     box-shadow:
         inset 0 1px 1px rgba(255, 255, 255, 0.24);
+}
+
+/* Internet unreachable despite having a default route. */
+#custom-internet.down {
+    color: #ff9b9b;
+    border-color: rgba(255, 120, 120, 0.8);
+    background: rgba(130, 20, 35, 0.55);
+}
+
+/* No IPv4 or IPv6 default route. */
+#custom-internet.nolink {
+    color: #a5c1d3;
 }
 
 /* Brighter glass on hover */

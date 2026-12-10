@@ -1,0 +1,6 @@
+# Always stow from the repo's dotfiles into the home directory,
+# whatever the current directory is.
+--dir=$HOME/linux-workstation/dotfiles
+--target=$HOME
+# Report every link made, removed or skipped.
+--verbose=1
