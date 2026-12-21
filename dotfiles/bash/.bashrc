@@ -92,8 +92,6 @@ alias ll='ls -alF'
 alias la='ls -A'
 alias l='ls -CF'
 
-alias cls='clear'
-
 # Add an "alert" alias for long running commands.  Use like so:
 #   sleep 10; alert
 alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
@@ -276,6 +274,10 @@ alias desk='cd ~/desk'
 alias copy='wl-copy'
 
 alias paste='wl-paste'
+
+alias cls='clear'
+
+alias upgrade='sudo apt update && sudo apt upgrade'
 
 # Display the local help document with Markdown formatting.
 # Fall back to plain text if Glow is unavailable.

@@ -18,7 +18,7 @@
     "battery"
   ],
 
-    "custom/layout": {
+  "custom/layout": {
     "exec": "~/.local/bin/ws-layout",
     "return-type": "json",
     "format": "{}",
@@ -53,9 +53,9 @@
 
   "network": {
     "interval": 3,
-    "format-wifi": "  {essid} {signalStrength}%",
-    "format-ethernet": "  Ethernet",
-    "format-disconnected": "  Offline",
+    "format-wifi": "\uf1eb  {essid} {signalStrength}%",
+    "format-ethernet": "\uf0e8  Ethernet",
+    "format-disconnected": "\uf05e  Offline",
     "tooltip-format-wifi": "SSID: {essid}\nSignal Strength: {signalStrength}%\nIP: {ipaddr}\nInterface: {ifname}",
     "tooltip-format-ethernet": "IP: {ipaddr}\nInterface: {ifname}",
     "tooltip-format-disconnected": "No network connection"
@@ -65,14 +65,14 @@
     "format": "{icon}  {volume}%",
     "format-muted": "\uf026  Muted",
     "format-icons": {
-      "default": ["", "", ""]
+      "default": ["\uf027", "\uf028", "\uf028"]
     },
     "scroll-step": 5,
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
   },
 
   "backlight": {
-    "format": "  {percent}%"
+    "format": "\uf185  {percent}%"
   },
 
   "memory": {
@@ -88,10 +88,10 @@
       "critical": 15
     },
     "format": "{icon}  {capacity}%  {time}",
-    "format-charging": "  {capacity}%",
-    "format-plugged": "  {capacity}%",
-    "format-full": "  Full",
-    "format-icons": ["", "", "", "", ""]
+    "format-charging": "\uf0e7  {capacity}%",
+    "format-plugged": "\uf1e6  {capacity}%",
+    "format-full": "\uf240  Full",
+    "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
   }
 }
 

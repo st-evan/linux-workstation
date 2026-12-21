@@ -36,3 +36,23 @@
     - name: rustup (minimal profile)
       ansible.builtin.shell: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
       args: {creates: "{{ ansible_facts['env']['HOME'] }}/.cargo/bin/rustup"}
+
+    - name: VS Code config directory
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/.vscode"
+        state: directory
+        mode: "0755"
+
+    - name: argv.json exists (do NOT overwrite)
+      ansible.builtin.copy:
+        content: "{\n}\n"
+        dest: "{{ ansible_facts['env']['HOME'] }}/.vscode/argv.json"
+        force: false
+        mode: "0644"
+
+    - name: VS Code uses the Secret Service
+      ansible.builtin.lineinfile:
+        path: "{{ ansible_facts['env']['HOME'] }}/.vscode/argv.json"
+        regexp: '"password-store"'
+        line: '    "password-store": "gnome-libsecret",'
+        insertafter: '^\{'

@@ -57,6 +57,7 @@ Mouse is on. Each foot window is its own view of session `graphical`; windows ar
 
 Idle: lock at 5 min, screen off at 10, suspend at 20. Closing the lid suspends.
 Leave Sway from a terminal with `swaymsg exit`.
+Reload the config and restart the bar with `swaymsg reload`. Do not use `pkill -SIGUSR2 waybar`; it could leave the bar dead.
 
 ## Launching programs
 - **Super+d** opens wmenu, a bar at the top of the screen. Type part of a name, Enter runs it, Esc cancels. It lists every executable on PATH, so graphical apps (firefox, code, vlc) and terminal tools both appear.
@@ -87,10 +88,11 @@ Super+Shift+e opens an exit prompt that needs a mouse click; `swaymsg exit` from
 | `phone-mount` | Mount an Android phone at ~/mnt/phone (unlock it and choose File transfer first) |
 | `phone-umount` | Unmount it before unplugging |
 | `force-phone-unmount` | Lazy unmount after pulling the cable early |
-| `shot`, `winswitch`, `foot-tmux`, `foot-reap`, `ws-layout`, `battery-watch` | Scripts in ~/.local/bin (see dotfiles/scripts) |
 | `ll`, `la`, `l` | Ubuntu's default `ls` shortcuts (long list, all files, compact) |
 | `cls` | Aliases the `clear` command |
 | `alert` | Pops a notification when a long command finishes: `sleep 5; alert` |
+| `upgrade-system` | runs `sudo apt update && sudo apt upgrade' |
+| `shot`, `winswitch`, `foot-tmux`, `foot-reap`, `ws-layout`, `battery-watch` | Scripts in ~/.local/bin (see dotfiles/scripts) |
 
 ## Hardware behaviour
 - **Network:** NetworkManager. `nmcli device wifi list`, `nmcli --ask device wifi connect <SSID>`, `nmcli connection show`. Known networks auto-connect. Metered is per profile: `nmcli connection modify <name> connection.metered yes|no`. Metered connections skip unattended upgrades.
@@ -99,6 +101,7 @@ Super+Shift+e opens an exit prompt that needs a mouse click; `swaymsg exit` from
 - **Phone:** manual by design (see helpers).
 - **Brightness / volume:** brightnessctl and wpctl. Audio is PipeWire.
 - **External monitor (untested):** Sway extends to a plugged-in output automatically. List outputs with `swaymsg -t get_outputs`. Set one with `swaymsg output <NAME> mode 1920x1080@60Hz position 1920 0`. To make it permanent, put the same `output` line in the Sway config. Internal screen is eDP-1.
+- **Credentials:** gnome-keyring (Secret Service) is unlocked by your login password through PAM, so apps like VS Code can save sign-ins. `secret-tool` is the terminal client. Locking Sway or tmux does not lock the keyring. If you change your Linux password with `passwd`, the keyring follows. If it ever stops unlocking, delete `~/.local/share/keyrings` and log in again (saved sign-ins are lost).
 
 ## Switching networking to NetworkManager (manual, once)
 Ubuntu Server's installer configures netplan with systemd-networkd. This setup uses NetworkManager. Do this at the physical console, not over SSH, because the connection drops. Tested on ThinkPad L570, Ubuntu Server 26.04; interface names may differ elsewhere.
@@ -136,7 +139,7 @@ Ubuntu Server's installer configures netplan with systemd-networkd. This setup u
 - Rootless Podman: always use full image names, for example `docker.io/library/hello-world`.
 
 ## Not set up on purpose
-An SSH server, Bluetooth, zram (swap is a 4 GB file; revisit if swap use grows), GitHub SSH key (VS Code handles sign-in), a file manager, a display manager, snaps.
+An SSH server, Bluetooth, zram (swap is a 4 GB file; revisit if swap use grows), GitHub SSH key (VS Code handles sign-in), a file manager, a display manager, snaps. hibernation (Secure Boot lockdown disables it but working on it).
 
 ## Changing and rebuilding
 - Change a setting: edit the file in the repo, then `sudo ansible-playbook site.yml` (system) and `ansible-playbook dotfiles.yml` (user). Do NOT run the dotfiles.yml playbook with sudo.

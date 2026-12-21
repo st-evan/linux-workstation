@@ -93,3 +93,13 @@ No USB stick, so the installer ran from a temporary partition on the same disk:
 
 ## 2026-12-09: stow config
 - dotfiles/stow/.stowrc (linked to ~/.stowrc): --dir=$HOME/linux-workstation/dotfiles, --target=$HOME, --verbose=2, so stow works from any directory and reports every action. `stow` added to the dotfiles.yml package list; Ansible still passes -d/-t explicitly.
+
+## 2026-12-21: credential store, hibernation, housekeeping
+- VS Code could not save its GitHub token: no Secret Service provider. Installed gnome-keyring, libpam-gnome-keyring, libsecret-tools (no desktop environment needed).
+- /etc/pam.d/login: `auth optional pam_gnome_keyring.so` after common-auth, `session optional pam_gnome_keyring.so auto_start` after common-session (backup login.bak). ~/.vscode/argv.json sets "password-store": "gnome-libsecret".
+- First keyring was created by D-Bus activation (Default_keyring), so PAM could not unlock it. Deleted ~/.local/share/keyrings and rebooted; PAM now creates login.keyring. After reboot: Locked=false, default alias = login. Sign-in persisted across a reboot.
+- Automatic unlock is a convenience trade-off: any process in the logged-in session can read the unlocked keyring.
+- Ansible: PAM lines in baseline (lineinfile), argv.json in dotfiles.yml, packages in the manifest.
+- Hibernation: not possible with Secure Boot. Kernel log: "Lockdown: hibernation is restricted"; /sys/power/disk is [disabled]. Decision deferred until after the partition plan.
+- Waybar: reload with `swaymsg reload`; SIGUSR2 left the bar dead. FA 4.7 escapes replace all raw glyphs. foot.ini selection-target moved under [main].
+- glow installed for help-me; .stowrc added.

@@ -79,3 +79,17 @@
     - networkd-dispatcher.service
   register: svc
   failed_when: svc.failed and 'Could not find' not in (svc.msg | default(''))
+
+- name: Unlock login keyring with the login password (auth)
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/login
+    regexp: '^auth\s+optional\s+pam_gnome_keyring\.so'
+    line: 'auth       optional   pam_gnome_keyring.so'
+    insertafter: '^@include common-auth$'
+
+- name: Start gnome-keyring at login (session)
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/login
+    regexp: '^session\s+optional\s+pam_gnome_keyring\.so'
+    line: 'session    optional   pam_gnome_keyring.so auto_start'
+    insertafter: '^@include common-session$'
