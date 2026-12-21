@@ -89,6 +89,7 @@ Super+Shift+e opens an exit prompt that needs a mouse click; `swaymsg exit` from
 | `force-phone-unmount` | Lazy unmount after pulling the cable early |
 | `shot`, `winswitch`, `foot-tmux`, `foot-reap`, `ws-layout`, `battery-watch` | Scripts in ~/.local/bin (see dotfiles/scripts) |
 | `ll`, `la`, `l` | Ubuntu's default `ls` shortcuts (long list, all files, compact) |
+| `cls` | Aliases the `clear` command |
 | `alert` | Pops a notification when a long command finishes: `sleep 5; alert` |
 
 ## Hardware behaviour
@@ -141,7 +142,7 @@ An SSH server, Bluetooth, zram (swap is a 4 GB file; revisit if swap use grows),
 - Change a setting: edit the file in the repo, then `sudo ansible-playbook site.yml` (system) and `ansible-playbook dotfiles.yml` (user). Do NOT run the dotfiles.yml playbook with sudo.
 - Packages: add the name to manifests/packages-workstation.txt, then run the system playbook.
 - Fresh install: install Ubuntu Server, connect to the network, `sudo apt install git`, clone the repo, run `./bootstrap.sh`. The NetworkManager switch is a manual step (see docs/install-log.md). Restore ~/desk and credentials separately.
-- Every manual step and its reason is recorded in docs/install-log.md.
+- stow -n -R <package> previews a dotfile change from any directory; drop -n to apply it.
 
 ## When something breaks
 1. tty3+ (Ctrl+Alt+F3) is always a clean shell. You can switch to those and diagnose from there.

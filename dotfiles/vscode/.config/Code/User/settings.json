@@ -3,5 +3,7 @@
     "telemetry.telemetryLevel": "off",
     "update.mode": "manual",
     "extensions.autoUpdate": "on",
-    "extensions.autoCheckUpdates": true
+    "extensions.autoCheckUpdates": true,
+    "files.autoSave": "afterDelay",
+    "git.autofetch": true
 }
